@@ -1,65 +1,60 @@
-import Image from "next/image";
+import { Suspense } from "react";
+import { CommandMenu } from "@/features/command-menu/command-menu";
+import { SidebarPanel } from "@/features/sidebar/sidebar-panel";
+import { ChatPanel } from "@/features/chat/chat-panel";
+import { ErrorBoundary } from "@/components/error-boundary";
+
+function SidebarSkeleton() {
+  return (
+    <div className="hidden h-full w-full max-w-80 animate-pulse flex-col border-r border-white/5 bg-black/70 p-6 sm:flex">
+      <div className="h-6 w-24 rounded-full bg-white/10" />
+      <div className="mt-6 space-y-3">
+        {Array.from({ length: 6 }).map((_, idx) => (
+          <div key={idx} className="h-12 rounded-2xl bg-white/5" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ChatSkeleton() {
+  return (
+    <div className="flex flex-1 flex-col bg-black px-4 py-6 text-white">
+      <div className="h-6 w-32 rounded-full bg-white/10" />
+      <div className="mt-6 space-y-4">
+        {Array.from({ length: 4 }).map((_, idx) => (
+          <div key={idx} className="h-32 rounded-3xl bg-white/5" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ChatErrorState() {
+  return (
+    <div className="flex min-h-[60vh] flex-col items-center justify-center bg-black text-center text-white">
+      <p className="text-xl font-semibold uppercase tracking-[0.3em]">Something broke</p>
+      <p className="mt-2 text-sm text-zinc-400">Refresh the page or open a new chat session.</p>
+    </div>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="min-h-screen bg-black text-white">
+      <CommandMenu />
+      <div className="flex flex-1 flex-col sm:flex-row" style={{ minHeight: "calc(100vh - 88px)" }}>
+        <Suspense fallback={<SidebarSkeleton />}>
+          <SidebarPanel />
+        </Suspense>
+        <main className="flex-1 border-t border-white/5 sm:border-l sm:border-t-0 sm:border-white/5">
+          <Suspense fallback={<ChatSkeleton />}>
+            <ErrorBoundary fallback={<ChatErrorState />}>
+              <ChatPanel />
+            </ErrorBoundary>
+          </Suspense>
+        </main>
+      </div>
     </div>
   );
 }
